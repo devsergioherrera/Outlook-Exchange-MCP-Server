@@ -1,0 +1,28 @@
+{
+  "name": "ews-outlook-mcp",
+  "version": "0.1.0",
+  "description": "MCP server personal para leer/gestionar el buzon de Outlook/Exchange on-prem de Sergio via EWS (NTLM), sin dependencia de OAuth/Microsoft 365.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "ews-outlook-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "dev": "tsc --watch",
+    "postinstall": "patch-package"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "dotenv": "^16.4.5",
+    "node-ews": "^3.5.0",
+    "ntlm-client": "^0.1.1",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "patch-package": "^8.0.1",
+    "typescript": "^5.5.4"
+  }
+}
