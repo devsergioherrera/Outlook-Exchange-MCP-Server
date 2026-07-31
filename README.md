@@ -1,6 +1,6 @@
 # ews-outlook-mcp
 
-Personal MCP server that lets Claude read and manage your on-prem
+Personal MCP server that lets Claude read and manage an on-prem
 Outlook/Exchange mailbox via **EWS** (Exchange Web Services) with **NTLM**
 authentication — no dependency on OAuth or Microsoft 365, built for pure
 on-prem Exchange (no Microsoft 365/Graph).
@@ -34,33 +34,33 @@ npm install
 npm run build
 ```
 
-## Installing for someone else (e.g. non-technical, with Claude Desktop)
+## Installing for a non-technical user (with Claude Desktop)
 
-If you're handing this server to someone else (not a copy of your credentials
-— everyone uses their own), the only requirement is that they have **Node.js**
+To hand this server to another person (not a copy of the same credentials
+— each user needs their own), the only requirement is having **Node.js**
 installed (https://nodejs.org, LTS version — an officially signed installer,
-which usually clears corporate policies without issue) and have opened
-**Claude Desktop** at least once.
+which usually clears corporate policies without issue) and **Claude Desktop**
+having been opened at least once.
 
 Steps:
 
 1. Copy this whole folder (without `node_modules`, without `.env`, without
-   `dist`) to their machine — zip, USB, whatever works. `node_modules` and
-   `dist` regenerate on their own; `.env` gets written by them, with their
-   own credentials.
+   `dist`) to the target machine — zip, USB, whatever works. `node_modules`
+   and `dist` regenerate on their own; `.env` gets written locally with that
+   person's own credentials.
 2. Double-click `Instalar.bat`.
 3. The script (`setup.ps1`):
    - Verifies Node.js is installed (if not, it warns and stops).
    - Runs `npm install` and `npm run build`.
-   - Interactively asks for their Exchange URL, username, and password, and
+   - Interactively asks for the Exchange URL, username, and password, and
      saves them to a local `.env` file (never sent anywhere — it just stays
-     on their disk).
-   - Automatically registers the server in their
+     on that machine's disk).
+   - Automatically registers the server in
      `%APPDATA%\Claude\claude_desktop_config.json` (creates the
      `mcpServers.ews-outlook` entry pointing at `dist\index.js` with the
-     `--openssl-legacy-provider` flag), so they never have to hand-edit JSON.
-4. Have them fully quit Claude Desktop (including the system tray icon) and
-   reopen it.
+     `--openssl-legacy-provider` flag), with no manual JSON editing required.
+4. Claude Desktop needs to be fully quit (including the system tray icon)
+   and reopened afterward.
 
 None of this requires admin rights or running an unsigned `.exe` — just
 Node.js (signed, standard installer) and a local PowerShell script, which
@@ -68,20 +68,20 @@ tends to sail through corporate IT policies that do block loose executables.
 
 ## Setting up credentials
 
-**You** need to create the `.env` file yourself (never paste your password
-into a chat with an AI assistant):
+The `.env` file needs to be created manually (never paste a password into a
+chat with an AI assistant):
 
 ```bash
 cp .env.example .env
 notepad .env
 ```
 
-Fill in `EWS_PASSWORD` with your domain password. The `.env` file is in
-`.gitignore` and must never be pushed to any repository.
+Fill in `EWS_PASSWORD` with the account's domain password. The `.env` file is
+in `.gitignore` and must never be pushed to any repository.
 
 ## Registering the server in Claude Code
 
-Add this to your MCP server config (`claude mcp add` or the corresponding
+Add this to the MCP server config (`claude mcp add` or the corresponding
 config file). **Requires the `--openssl-legacy-provider` flag** (see
 "Technical notes" below — without it, NTLMv2 authentication fails on Node 17+
 because of the MD4 hash being disabled in OpenSSL 3.x):
@@ -107,17 +107,17 @@ Restart Claude Code so it picks up the new server.
 
 ## `.env` credentials format
 
-- `EWS_HOST`: **only** the base host of your on-prem Exchange, e.g.
+- `EWS_HOST`: **only** the base host of the on-prem Exchange, e.g.
   `https://mail.yourcompany.com` — without a trailing `/EWS/Exchange.asmx`
-  (node-ews builds that path internally; adding it yourself makes calls fail
+  (node-ews builds that path internally; adding it manually makes calls fail
   with `HTTP 400: Bad Request`).
-- `EWS_USERNAME`: **only** your Windows/domain username, e.g. `jdoe` — no
+- `EWS_USERNAME`: **only** the Windows/domain username, e.g. `jdoe` — no
   domain prefix (`yourcompany.com\jdoe` produces an incorrect NTLMv2 hash and
   Exchange responds with `HTTP 401: Unauthorized`; the domain is negotiated
   automatically, coming from the server's own NTLM challenge).
-- `EWS_PASSWORD`: your domain password, as-is.
+- `EWS_PASSWORD`: the account's domain password, as-is.
 
-## Technical notes (fixes already applied — don't touch unless you know why)
+## Technical notes (fixes already applied — leave alone unless the reason is clear)
 
 - **Patch to `ntlm-client`** (`patches/ntlm-client+0.1.1.patch`, applied
   automatically by `npm install` via `postinstall: patch-package`): the
@@ -140,12 +140,12 @@ Restart Claude Code so it picks up the new server.
 ## Security notes
 
 - The EWS endpoint is usually
-  `https://<your-exchange-server>/EWS/Exchange.asmx`, over HTTPS/443 — don't
-  confuse it with other ports your organization might use for SMTP or other
+  `https://<exchange-server>/EWS/Exchange.asmx`, over HTTPS/443 — not to be
+  confused with other ports the organization might use for SMTP or other
   services on the same server.
-- If your Exchange certificate is self-signed, the HTTPS connection may fail
-  certificate validation. If that happens, ask before disabling TLS
-  verification — it's not a default fix to apply.
+- If the Exchange certificate is self-signed, the HTTPS connection may fail
+  certificate validation. If that happens, confirmation is needed before
+  disabling TLS verification — it's not a default fix to apply.
 - `ews_reply_message` sends a real email immediately (`SendAndSaveCopy`).
   There's no additional confirmation at this server's level — the
   confirmation happens in the Claude chat before the tool is invoked.
