@@ -1,31 +1,31 @@
 # ews-outlook-mcp
 
-MCP server personal para que Claude lea y gestione tu buzón de Outlook/Exchange
-on-prem vía **EWS** (Exchange Web Services) con autenticación **NTLM** — sin
-depender de OAuth ni Microsoft 365, pensado para Exchange on-prem puro (sin
-Microsoft 365/Graph).
+Personal MCP server that lets Claude read and manage your on-prem
+Outlook/Exchange mailbox via **EWS** (Exchange Web Services) with **NTLM**
+authentication — no dependency on OAuth or Microsoft 365, built for pure
+on-prem Exchange (no Microsoft 365/Graph).
 
-## Herramientas expuestas
+## Exposed tools
 
-- `ews_list_inbox` — lista los mensajes más recientes del Inbox
-- `ews_search_inbox` — busca por asunto en el Inbox
-- `ews_get_message` — trae el cuerpo completo de un mensaje
-- `ews_reply_message` — responde (o responde a todos) un mensaje existente
-- `ews_send_message` — redacta y envía un correo nuevo
-- `ews_move_message` — mueve un correo a otra carpeta (archivar, etc.)
-- `ews_list_calendar` — eventos de calendario entre dos fechas
-- `ews_create_event` — crea un evento/reunión en el calendario, con invitados opcionales
-- `ews_update_event` — reprograma/edita horario, asunto o lugar de un evento existente
-- `ews_add_attendee` — agrega un invitado a un evento ya creado, sin tocar al resto
-- `ews_accept_event` / `ews_decline_event` — responde invitaciones de reunión recibidas
-- `ews_delete_event` — elimina un evento del calendario (envía cancelación a invitados por defecto)
-- `ews_resolve_contact` — busca por nombre en la GAL (libreta corporativa) para obtener el correo antes de invitar
-- `ews_today_summary` — no leídos + eventos de hoy, de un vistazo
-- `ews_forward_message` — reenvía un correo a nuevos destinatarios con comentario opcional
-- `ews_flag_message` — marca/desmarca/completa la bandera de seguimiento de un correo
-- `ews_list_folders` — lista las carpetas del buzón (incluye personalizadas) con su conteo de no leídos
+- `ews_list_inbox` — lists the most recent Inbox messages
+- `ews_search_inbox` — searches the Inbox by subject
+- `ews_get_message` — fetches the full body of a message
+- `ews_reply_message` — replies (or reply-all) to an existing message
+- `ews_send_message` — composes and sends a new email
+- `ews_move_message` — moves a message to another folder (archive, etc.)
+- `ews_list_calendar` — calendar events between two dates
+- `ews_create_event` — creates a calendar event/meeting, with optional attendees
+- `ews_update_event` — reschedules/edits the time, subject, or location of an existing event
+- `ews_add_attendee` — adds an attendee to an existing event without touching the rest
+- `ews_accept_event` / `ews_decline_event` — responds to received meeting invitations
+- `ews_delete_event` — deletes a calendar event (sends a cancellation to attendees by default)
+- `ews_resolve_contact` — looks up a name in the GAL (corporate address book) to get their email before inviting them
+- `ews_today_summary` — unread messages + today's events, at a glance
+- `ews_forward_message` — forwards a message to new recipients with an optional comment
+- `ews_flag_message` — flags/unflags/completes the follow-up flag on a message
+- `ews_list_folders` — lists mailbox folders (including custom ones) with their unread counts
 
-## Instalación
+## Installation
 
 ```bash
 git clone git@github.com:devsergioherrera/Outlook-Exchange-MCP-Server.git
@@ -34,117 +34,118 @@ npm install
 npm run build
 ```
 
-## Instalación para otra persona (ej. no técnica, con Claude Desktop)
+## Installing for someone else (e.g. non-technical, with Claude Desktop)
 
-Si le vas a pasar este servidor a alguien más (no una copia de tus credenciales,
-cada quien usa las suyas), el requisito es que tenga **Node.js** instalado
-(https://nodejs.org, versión LTS — instalador oficial firmado, normalmente
-pasa políticas corporativas sin problema) y **Claude Desktop** abierto al
-menos una vez.
+If you're handing this server to someone else (not a copy of your credentials
+— everyone uses their own), the only requirement is that they have **Node.js**
+installed (https://nodejs.org, LTS version — an officially signed installer,
+which usually clears corporate policies without issue) and have opened
+**Claude Desktop** at least once.
 
-Pasos:
+Steps:
 
-1. Copia toda esta carpeta (sin `node_modules`, sin `.env`, sin `dist`) a su
-   equipo — vía zip, USB, lo que sea. `node_modules` y `dist` se regeneran
-   solos; `.env` lo escribe él mismo con sus propias credenciales.
-2. Doble clic en `Instalar.bat`.
-3. El script (`setup.ps1`):
-   - Valida que Node.js esté instalado (si no, avisa y corta).
-   - Corre `npm install` y `npm run build`.
-   - Pide interactivamente su URL de Exchange, usuario y contraseña, y las
-     guarda en un `.env` local (nunca se envían a ningún lado, solo quedan
-     en ese archivo en su disco).
-   - Registra automáticamente el servidor en su
-     `%APPDATA%\Claude\claude_desktop_config.json` (crea la entrada
-     `mcpServers.ews-outlook` apuntando a `dist\index.js` con el flag
-     `--openssl-legacy-provider`), sin que tenga que editar JSON a mano.
-4. Le pides que cierre Claude Desktop por completo (incluyendo el ícono de
-   la bandeja del sistema) y lo vuelva a abrir.
+1. Copy this whole folder (without `node_modules`, without `.env`, without
+   `dist`) to their machine — zip, USB, whatever works. `node_modules` and
+   `dist` regenerate on their own; `.env` gets written by them, with their
+   own credentials.
+2. Double-click `Instalar.bat`.
+3. The script (`setup.ps1`):
+   - Verifies Node.js is installed (if not, it warns and stops).
+   - Runs `npm install` and `npm run build`.
+   - Interactively asks for their Exchange URL, username, and password, and
+     saves them to a local `.env` file (never sent anywhere — it just stays
+     on their disk).
+   - Automatically registers the server in their
+     `%APPDATA%\Claude\claude_desktop_config.json` (creates the
+     `mcpServers.ews-outlook` entry pointing at `dist\index.js` with the
+     `--openssl-legacy-provider` flag), so they never have to hand-edit JSON.
+4. Have them fully quit Claude Desktop (including the system tray icon) and
+   reopen it.
 
-Nada de esto requiere permisos de administrador ni ejecutar un `.exe` sin
-firmar — solo Node.js (firmado, instalador estándar) y un script de
-PowerShell local, lo cual suele pasar sin fricción por políticas de TI
-corporativas que sí bloquean ejecutables sueltos.
+None of this requires admin rights or running an unsigned `.exe` — just
+Node.js (signed, standard installer) and a local PowerShell script, which
+tends to sail through corporate IT policies that do block loose executables.
 
-## Configuración de credenciales
+## Setting up credentials
 
-**Tú mismo** debes crear el archivo `.env` (nunca pegues tu contraseña en un
-chat con un asistente de IA):
+**You** need to create the `.env` file yourself (never paste your password
+into a chat with an AI assistant):
 
 ```bash
 cp .env.example .env
 notepad .env
 ```
 
-Completa `EWS_PASSWORD` con tu contraseña de dominio. El archivo `.env` está
-en `.gitignore` y nunca debe subirse a ningún repositorio.
+Fill in `EWS_PASSWORD` with your domain password. The `.env` file is in
+`.gitignore` and must never be pushed to any repository.
 
-## Registrar el servidor en Claude Code
+## Registering the server in Claude Code
 
-Agrega esto a tu configuración de MCP servers (`claude mcp add` o el archivo
-de config correspondiente). **Requiere el flag `--openssl-legacy-provider`**
-(ver "Notas técnicas" más abajo — sin él, la autenticación NTLMv2 falla en
-Node 17+ por el hash MD4 deshabilitado en OpenSSL 3.x):
+Add this to your MCP server config (`claude mcp add` or the corresponding
+config file). **Requires the `--openssl-legacy-provider` flag** (see
+"Technical notes" below — without it, NTLMv2 authentication fails on Node 17+
+because of the MD4 hash being disabled in OpenSSL 3.x):
 
 ```json
 {
   "mcpServers": {
     "ews-outlook": {
       "command": "node",
-      "args": ["--openssl-legacy-provider", "C:\\ruta\\a\\Outlook-Exchange-MCP-Server\\dist\\index.js"]
+      "args": ["--openssl-legacy-provider", "C:\\path\\to\\Outlook-Exchange-MCP-Server\\dist\\index.js"]
     }
   }
 }
 ```
 
-O bien, desde una sesión interactiva de Claude Code:
+Or, from an interactive Claude Code session:
 
 ```bash
-claude mcp add ews-outlook -- node --openssl-legacy-provider C:\ruta\a\Outlook-Exchange-MCP-Server\dist\index.js
+claude mcp add ews-outlook -- node --openssl-legacy-provider C:\path\to\Outlook-Exchange-MCP-Server\dist\index.js
 ```
 
-Reinicia Claude Code para que cargue el nuevo servidor.
+Restart Claude Code so it picks up the new server.
 
-## Formato de credenciales en `.env`
+## `.env` credentials format
 
-- `EWS_HOST`: **solo** el host base de tu Exchange on-prem, ej.
-  `https://correo.tuempresa.com` — sin `/EWS/Exchange.asmx` al final
-  (node-ews arma esa ruta internamente; si se lo agregas, las llamadas
-  fallan con `HTTP 400: Bad Request`).
-- `EWS_USERNAME`: **solo** tu nombre de usuario de Windows/dominio, ej.
-  `jperez` — sin el dominio (`tuempresa.com\jperez` produce un hash NTLMv2
-  incorrecto y Exchange responde `HTTP 401: Unauthorized`; el dominio se
-  negocia solo, viene en el challenge NTLM del propio servidor).
-- `EWS_PASSWORD`: tu contraseña de dominio, tal cual.
+- `EWS_HOST`: **only** the base host of your on-prem Exchange, e.g.
+  `https://mail.yourcompany.com` — without a trailing `/EWS/Exchange.asmx`
+  (node-ews builds that path internally; adding it yourself makes calls fail
+  with `HTTP 400: Bad Request`).
+- `EWS_USERNAME`: **only** your Windows/domain username, e.g. `jdoe` — no
+  domain prefix (`yourcompany.com\jdoe` produces an incorrect NTLMv2 hash and
+  Exchange responds with `HTTP 401: Unauthorized`; the domain is negotiated
+  automatically, coming from the server's own NTLM challenge).
+- `EWS_PASSWORD`: your domain password, as-is.
 
-## Notas técnicas (fixes aplicados, no tocar salvo que sepas por qué)
+## Technical notes (fixes already applied — don't touch unless you know why)
 
-- **Parche a `ntlm-client`** (`patches/ntlm-client+0.1.1.patch`, aplicado
-  automáticamente por `npm install` vía `postinstall: patch-package`):
-  la librería (sin mantenimiento activo) tiene dos bugs de compatibilidad
-  con IIS 10 / Exchange moderno:
-  1. `decodeType2Message` recibía el objeto `response` completo en vez del
-     string del header `WWW-Authenticate`, y `hasOwnProperty('headers')`
-     fallaba silenciosamente sobre ese objeto → todo intento de auth NTLM
-     fallaba con el mensaje genérico `"The server didnt respond properly"`.
-  2. La regex que extraía el token NTLM exigía que el header *empezara*
-     con `NTLM` (`/^NTLM .../`), pero IIS devuelve `WWW-Authenticate` con
-     varios esquemas juntos (`NTLM <token>, Negotiate` o
-     `Negotiate, NTLM <token>`), así que la regla anclada fallaba según el
-     orden. Se quitó el `^`.
-- **`--openssl-legacy-provider`**: NTLMv2 depende de MD4, que OpenSSL 3.x
-  (el que trae Node 17+) deshabilitó por defecto. Sin este flag, el paso
-  final del handshake (`createType3Message`) revienta con
+- **Patch to `ntlm-client`** (`patches/ntlm-client+0.1.1.patch`, applied
+  automatically by `npm install` via `postinstall: patch-package`): the
+  library (unmaintained) has two compatibility bugs with IIS 10 / modern
+  Exchange:
+  1. `decodeType2Message` received the entire `response` object instead of
+     the `WWW-Authenticate` header string, and `hasOwnProperty('headers')`
+     silently failed on that object → every NTLM auth attempt failed with
+     the generic message `"The server didnt respond properly"`.
+  2. The regex extracting the NTLM token required the header to *start with*
+     `NTLM` (`/^NTLM .../`), but IIS returns `WWW-Authenticate` with several
+     schemes together (`NTLM <token>, Negotiate` or
+     `Negotiate, NTLM <token>`), so the anchored rule failed depending on
+     order. The `^` was removed.
+- **`--openssl-legacy-provider`**: NTLMv2 depends on MD4, which OpenSSL 3.x
+  (shipped with Node 17+) disables by default. Without this flag, the final
+  handshake step (`createType3Message`) blows up with
   `error:0308010C:digital envelope routines::unsupported`.
 
-## Notas de seguridad
+## Security notes
 
-- El endpoint EWS suele ser `https://<tu-servidor-exchange>/EWS/Exchange.asmx`,
-  sobre HTTPS/443 — no lo confundas con otros puertos que tu organización use
-  para SMTP u otros servicios del mismo servidor.
-- Si tu certificado de Exchange es autofirmado, la conexión HTTPS puede
-  fallar por validación de certificado. Si eso pasa, avisa antes de
-  deshabilitar la verificación TLS — no es una solución a aplicar por defecto.
-- `ews_reply_message` envía correo real de inmediato (`SendAndSaveCopy`). No
-  hay confirmación adicional a nivel de este servidor: la confirmación la da
-  Claude en el chat antes de invocar la herramienta.
+- The EWS endpoint is usually
+  `https://<your-exchange-server>/EWS/Exchange.asmx`, over HTTPS/443 — don't
+  confuse it with other ports your organization might use for SMTP or other
+  services on the same server.
+- If your Exchange certificate is self-signed, the HTTPS connection may fail
+  certificate validation. If that happens, ask before disabling TLS
+  verification — it's not a default fix to apply.
+- `ews_reply_message` sends a real email immediately (`SendAndSaveCopy`).
+  There's no additional confirmation at this server's level — the
+  confirmation happens in the Claude chat before the tool is invoked.
