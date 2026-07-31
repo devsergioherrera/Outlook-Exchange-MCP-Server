@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { config as loadDotenv } from "dotenv";
@@ -197,6 +198,20 @@ server.registerTool(
   }
 );
 
+const FORMATO_CUERPO = z
+  .enum(["texto", "html"])
+  .default("texto")
+  .describe(
+    "Formato del cuerpo. Con 'html' se pueden usar negrita, cursiva, listas numeradas y con viñetas, encabezados y tablas; en ese caso 'body' debe ser HTML (ej. <p>, <strong>, <em>, <ol><li>, <table>). Con 'texto' se envía tal cual, sin formato."
+  );
+
+function cuerpoConFormato(body: string, formato: "texto" | "html") {
+  return {
+    attributes: { BodyType: formato === "html" ? "HTML" : "Text" },
+    $value: body,
+  };
+}
+
 server.registerTool(
   "ews_reply_message",
   {
@@ -205,19 +220,20 @@ server.registerTool(
       "Responde un correo existente (por ItemId) y lo envía inmediatamente. Usa replyAll=true para 'Responder a todos'.",
     inputSchema: {
       itemId: z.string().describe("ItemId del mensaje al que se responde"),
-      body: z.string().min(1).describe("Cuerpo de la respuesta, texto plano"),
+      body: z.string().min(1).describe("Cuerpo de la respuesta"),
+      formato: FORMATO_CUERPO,
       replyAll: z.boolean().default(false),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
-  async ({ itemId, body, replyAll }) => {
+  async ({ itemId, body, formato, replyAll }) => {
     const itemTag = replyAll ? "ReplyAllToItem" : "ReplyToItem";
     const args: any = {
       attributes: { MessageDisposition: "SendAndSaveCopy" },
       Items: {
         [itemTag]: {
           ReferenceItemId: { attributes: { Id: itemId } },
-          NewBodyContent: { attributes: { BodyType: "Text" }, $value: body },
+          NewBodyContent: cuerpoConFormato(body, formato),
         },
       },
     };
@@ -234,19 +250,31 @@ server.registerTool(
     inputSchema: {
       to: z.array(z.string()).min(1).describe("Correos destinatarios"),
       subject: z.string().min(1).describe("Asunto"),
-      body: z.string().min(1).describe("Cuerpo del correo, texto plano"),
+      body: z.string().min(1).describe("Cuerpo del correo"),
+      formato: FORMATO_CUERPO,
       cc: z.array(z.string()).optional().describe("Correos en copia"),
+      attachmentPaths: z
+        .array(z.string())
+        .optional()
+        .describe("Rutas absolutas en disco de archivos a adjuntar (ej. fotos)"),
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
-  async ({ to, subject, body, cc }) => {
+  async ({ to, subject, body, formato, cc, attachmentPaths }) => {
     const message: any = {
       Subject: subject,
-      Body: { attributes: { BodyType: "Text" }, $value: body },
+      Body: cuerpoConFormato(body, formato),
       ToRecipients: { Mailbox: to.map((email) => ({ EmailAddress: email })) },
     };
     if (cc && cc.length > 0) {
       message.CcRecipients = { Mailbox: cc.map((email) => ({ EmailAddress: email })) };
+    }
+    if (attachmentPaths && attachmentPaths.length > 0) {
+      const attachments = attachmentPaths.map((filePath) => ({
+        Name: basename(filePath),
+        Content: readFileSync(filePath).toString("base64"),
+      }));
+      message.Attachments = { FileAttachment: attachments };
     }
     const args: any = {
       attributes: { MessageDisposition: "SendAndSaveCopy" },
@@ -674,16 +702,17 @@ server.registerTool(
       itemId: z.string().min(1).describe("ItemId del mensaje a reenviar"),
       to: z.array(z.string()).min(1).describe("Correos destinatarios del reenvío"),
       comment: z.string().optional().describe("Comentario opcional que se agrega antes del mensaje original"),
+      formato: FORMATO_CUERPO,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
-  async ({ itemId, to, comment }) => {
+  async ({ itemId, to, comment, formato }) => {
     const forwardItem: any = {
       ReferenceItemId: { attributes: { Id: itemId } },
       ToRecipients: { Mailbox: to.map((email) => ({ EmailAddress: email })) },
     };
     if (comment) {
-      forwardItem.NewBodyContent = { attributes: { BodyType: "Text" }, $value: comment };
+      forwardItem.NewBodyContent = cuerpoConFormato(comment, formato);
     }
     const args: any = {
       attributes: { MessageDisposition: "SendAndSaveCopy" },
