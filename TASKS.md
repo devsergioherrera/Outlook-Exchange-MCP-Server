@@ -4,18 +4,17 @@ Pendientes para siguientes iteraciones del servidor MCP y de la skill que lo usa
 
 ## Instalación para Tatiana Arroyo (próxima instalación)
 
-- [ ] **Bloqueante: el instalador actual es solo Windows.** `setup.ps1` + `Instalar.bat` usan
-  PowerShell y `%APPDATA%\Claude\claude_desktop_config.json`. Tatiana tiene una **MacBook Air**
-  (macOS) — hace falta un instalador equivalente en shell (`setup.sh` + doble-click vía `.command`
-  o similar), que:
-  - detecte Node.js instalado (`node -v`)
-  - corra `npm install` y `npm run build`
-  - pida las credenciales EWS y escriba `.env`
-  - registre el servidor en `~/Library/Application Support/Claude/claude_desktop_config.json`
-    (ruta distinta a Windows) usando el mismo merge JSON que ya hace `setup.ps1`, pero en bash/jq
-    o node.
-  - Nota: `--openssl-legacy-provider` también aplica en macOS (mismo problema NTLMv2/MD4 en Node
-    17+), así que el flag se mantiene igual en el `args` del config.
+- [x] **Instalador macOS creado** (`setup.sh` + `Instalar.command`, commit `4967a28`): detecta
+  Node.js, corre `npm install`/`npm run build`, pide credenciales EWS y escribe `.env`, registra
+  el servidor en `~/Library/Application Support/Claude/claude_desktop_config.json`. `.gitattributes`
+  fuerza LF para evitar corrupción CRLF al checkoutear desde Windows.
+  - Contexto clave: Tatiana **no sabe nada de IA/Claude y no le interesa aprender** — el
+    instalador debe ser 100% "doble clic y listo" (3 prompts de credenciales una sola vez), y una
+    vez instalado el flujo diario no debe requerir que ella entienda qué es un MCP server ni
+    interactúe con Claude directamente más allá de abrir la app.
+  - [ ] Pendiente de validar: probar `Instalar.command` en un Mac real (o pedirle a Tatiana que lo
+    ejecute) antes de darlo por cerrado — no se ha verificado en macOS, solo se validó la sintaxis
+    bash y el flujo lógico.
 
 ## Mejoras al servidor / a la skill (ideas del usuario, sin implementar aún)
 
